@@ -198,12 +198,11 @@
     });
   }
 
-  // Tombol Baca Semua Otomatis
-  btnAll.addEventListener('click', function () {
-    if (isReadingAll) {
-      stopAll();
-      return;
-    }
+  let autoStarted = false;
+
+  // Fungsi mulai baca semua otomatis
+  function startReadAll() {
+    if (isReadingAll) return;
     const nodes = Array.from(document.querySelectorAll(READ_ALL_SELECTOR));
     queue = nodes.filter((el) => {
       if (panel.contains(el) || el.closest('.chat-box') || el.closest('header') || el.closest('footer')) return false;
@@ -214,12 +213,38 @@
     });
     if (!queue.length) return;
 
+    autoStarted = true;
     isReadingAll = true;
     currentIndex = 0;
     btnAll.textContent = 'Stop Semua';
     btnAll.className = 'tts-btn-danger';
     readNext();
+  }
+
+  // Tombol Baca Semua Otomatis
+  btnAll.addEventListener('click', function () {
+    if (isReadingAll) {
+      stopAll();
+      return;
+    }
+    startReadAll();
   });
+
+  // Coba jalankan otomatis saat halaman selesai dimuat
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (!autoStarted) startReadAll();
+    }, 800);
+  });
+
+  // Cadangan jika browser memblokir autoplay: mulai otomatis saat klik/sentuh pertama di mana saja
+  function onFirstInteraction(e) {
+    if (autoStarted) return;
+    if (panel.contains(e.target) || e.target.closest('.chat-box') || e.target.closest('.chat-button')) return;
+    startReadAll();
+  }
+  document.addEventListener('click', onFirstInteraction, { once: true });
+  document.addEventListener('touchstart', onFirstInteraction, { once: true });
 
   // Tombol ON/OFF Mode Kursor
   btnHover.addEventListener('click', function () {
