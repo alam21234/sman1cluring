@@ -28,62 +28,36 @@
 
 <style>
 :root {
-/* Light Mode - Premium Palette */
---primary: #0a2a5e;
---primary-light: #1e3a7a;
---primary-dark: #051a3b;
---secondary: #9e7b4b;
---secondary-light: #c1a06e;
---accent: #c7a854;
---cultural-accent: #b13e3e;
---ijen-green: #2d6a4f;
---light: #f5f7fa;
---dark: #1e2b37;
---gray: #4b5c6b;
---white: #ffffff;
---glass: rgba(255, 255, 255, 0.1);
---glass-border: rgba(255, 255, 255, 0.2);
+--primary: #0a2a5e; --primary-light: #1e3a7a; --primary-dark: #051a3b;
+--secondary: #9e7b4b; --secondary-light: #c1a06e; --accent: #c7a854;
+--cultural-accent: #b13e3e; --ijen-green: #2d6a4f;
+--light: #f5f7fa; --dark: #1e2b37; --gray: #4b5c6b; --white: #ffffff;
+--glass: rgba(255, 255, 255, 0.1); --glass-border: rgba(255, 255, 255, 0.2);
 --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.05);
 --shadow-md: 0 8px 30px rgba(0, 20, 50, 0.12);
 --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
 --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
---border-radius: 24px;
---border-radius-sm: 16px;
---whatsapp: #25D366;
---whatsapp-dark: #128C7E;
---chat-primary: #0a2a5e;
---chat-secondary: #9e7b4b;
---chat-user: #e3f2fd;
---chat-bot: #f5f5f5;
+--border-radius: 24px; --border-radius-sm: 16px;
+--whatsapp: #25D366; --whatsapp-dark: #128C7E;
+--chat-primary: #0a2a5e; --chat-secondary: #9e7b4b;
+--chat-user: #e3f2fd; --chat-bot: #f5f5f5;
 --mobile-nav-height: 70px;
 }
 
 .dark-mode {
---primary: #1e3a8a;
---primary-light: #3b5ba5;
---secondary: #d4af37;
---light: #0f1825;
---dark: #edf2f7;
---gray: #a0b3c6;
---white: #1a2533;
---glass: rgba(0, 0, 0, 0.25);
---glass-border: rgba(255, 255, 255, 0.08);
---chat-user: #1e3a8a;
---chat-bot: #2d3748;
+--primary: #1e3a8a; --primary-light: #3b5ba5; --secondary: #d4af37;
+--light: #0f1825; --dark: #edf2f7; --gray: #a0b3c6; --white: #1a2533;
+--glass: rgba(0, 0, 0, 0.25); --glass-border: rgba(255, 255, 255, 0.08);
+--chat-user: #1e3a8a; --chat-bot: #2d3748;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
 font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
-background-color: var(--light);
-color: var(--dark);
-line-height: 1.6;
+background-color: var(--light); color: var(--dark); line-height: 1.6;
 transition: background-color 0.4s ease, color 0.4s ease;
-overflow-x: hidden;
-font-weight: 400;
-letter-spacing: 0.2px;
-padding-bottom: 0;
+overflow-x: hidden; font-weight: 400; letter-spacing: 0.2px; padding-bottom: 0;
 }
 
 @media (max-width: 880px) { body { padding-bottom: var(--mobile-nav-height); } }
@@ -232,13 +206,14 @@ background: var(--secondary); transition: width 0.3s ease;
 }
 nav ul li a:hover, nav ul li a.active { opacity: 1; }
 nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
-.dark-mode-toggle {
+.dark-mode-toggle, .bilingual-toggle {
 background: var(--glass); border: 1px solid var(--glass-border); width: 44px; height: 44px;
 border-radius: 60px; color: var(--white); font-size: 1.2rem; cursor: pointer;
 transition: var(--transition); display: flex; align-items: center; justify-content: center;
 backdrop-filter: blur(8px); margin-left: 8px;
 }
-.dark-mode-toggle:hover { background: var(--secondary); border-color: var(--secondary); transform: rotate(30deg) scale(1.05); }
+.bilingual-toggle { font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 0; }
+.dark-mode-toggle:hover, .bilingual-toggle:hover { background: var(--secondary); border-color: var(--secondary); transform: scale(1.05); }
 .dark-mode .dark-mode-toggle i { display: none; }
 .dark-mode .dark-mode-toggle i.sun { display: block; }
 .menu-toggle { display: none; font-size: 28px; color: var(--white); cursor: pointer; }
@@ -247,7 +222,7 @@ backdrop-filter: blur(8px); margin-left: 8px;
 .page-header {
 background: linear-gradient(145deg, rgba(10,42,94,0.7) 0%, rgba(5,26,59,0.85) 100%), url('https://i.ibb.co.com/Z3qMPXz/PENYERAHAN-PRESTASI.jpg') center/cover fixed;
 color: var(--white); text-align: center; padding: 120px 20px 80px; min-height: 400px;
-display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; background-attachment: fixed;
+display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;
 }
 .page-header h1 { font-size: 2.8rem; margin-bottom: 20px; font-weight: 800; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
 .breadcrumb { font-size: 1rem; opacity: 0.9; }
@@ -317,22 +292,21 @@ box-shadow: var(--shadow-sm); transition: var(--transition); text-align: center;
 .org-card-image { width: 100%; height: 200px; object-fit: cover; transition: transform 0.5s ease; }
 .org-card:hover .org-card-image { transform: scale(1.05); }
 .org-card-content { padding: 25px 20px; }
-.org-card i { font-size: 2.5rem; color: var(--secondary); margin-bottom: 15px; }
+.org-card > i { font-size: 2.5rem; color: var(--secondary); margin-bottom: 15px; display: block; margin-top: 25px; }
 .org-card h3 { color: var(--primary); margin-bottom: 12px; font-size: 1.3rem; text-align: center; }
 .org-card p { color: var(--gray); line-height: 1.6; font-size: 0.95rem; text-align: center; }
 
 /* ===== PRESTASI CARDS ===== */
-  /* ===== TOMBOL LIHAT SEMUA PRESTASI ===== */
 .view-all-btn {
-  display: inline-flex; align-items: center; gap: 10px;
-  background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
-  color: white; padding: 14px 32px; border-radius: 50px;
-  font-weight: 700; font-size: 1.05rem; text-decoration: none;
-  transition: var(--transition); box-shadow: var(--shadow-md); margin-top: 30px;
+display: inline-flex; align-items: center; gap: 10px;
+background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+color: white; padding: 14px 32px; border-radius: 50px;
+font-weight: 700; font-size: 1.05rem; text-decoration: none;
+transition: var(--transition); box-shadow: var(--shadow-md); margin-top: 30px;
 }
 .view-all-btn:hover {
-  transform: translateY(-4px); box-shadow: 0 10px 25px rgba(158,123,75,0.4);
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+transform: translateY(-4px); box-shadow: 0 10px 25px rgba(158,123,75,0.4);
+background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
 }
 .prestasi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 30px; }
 .prestasi-card {
@@ -344,14 +318,9 @@ border-left: 5px solid var(--secondary); padding: 25px; border-radius: 16px; tra
 display: inline-block; padding: 6px 16px; background: var(--secondary); color: white;
 border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px;
 }
-.prestasi-card.gold .badge { background: linear-gradient(135deg, #ffd700, #ffaa00); }
 .prestasi-card.silver .badge { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); }
-.prestasi-card.bronze .badge { background: linear-gradient(135deg, #cd7f32, #b87333); }
 .prestasi-card h4 { color: var(--primary); margin-bottom: 8px; font-size: 1.1rem; }
 .prestasi-card .date { color: var(--gray); font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
-.prestasi-card img {
-width: 100%; max-width: 450px; border-radius: 12px; box-shadow: var(--shadow-sm); margin-top: 15px;
-}
 
 /* ===== INFO BOX ===== */
 .info-box {
@@ -555,7 +524,9 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
           <li><a href="alumni.html"><span class="lang-id">Alumni</span><span class="lang-en">Alumni</span></a></li>
           <li><a href="artikel.html"><span class="lang-id">Artikel</span><span class="lang-en">Articles</span></a></li>
           <li><a href="#kontak"><span class="lang-id">Kontak</span><span class="lang-en">Contact</span></a></li>
-          <li style="display: flex; align-items: center;">
+          <li style="display: flex; align-items: center; gap: 8px;">
+            <!-- ✅ TOMBOL BILINGUAL DITAMBAHKAN -->
+            <button class="bilingual-toggle" id="bilingualToggle" aria-label="Switch language">ID</button>
             <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
               <i class="fas fa-moon"></i><i class="fas fa-sun sun"></i>
             </button>
@@ -684,10 +655,11 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
   </div>
 </div>
 </div>
+</div>
 
 <div class="cultural-divider" data-aos="fade-in"></div>
 
-<!-- PRESTASI (HIGHLIGHT SINGKAT) -->
+<!-- PRESTASI (HIGHLIGHT SINGKAT) - ✅ DIPERBAIKI: HAPUS DUPLIKASI -->
 <div class="section" id="prestasi" data-aos="fade-up">
   <h2><i class="fas fa-trophy"></i> <span class="lang-id">Prestasi Siswa</span><span class="lang-en">Student Achievements</span></h2>
   <p data-aos="fade-right" style="text-align: center; max-width: 800px; margin: 0 auto 30px;">
@@ -695,10 +667,7 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
     <span class="lang-en">Students of SMAN 1 Cluring actively participate and achieve in various competitions at district, provincial, and national levels.</span>
   </p>
 
-    <!-- HANYA 3 PRESTASI TERBARU SEBAGAI HIGHLIGHT -->
   <div class="prestasi-grid" style="max-width: 1100px; margin: 0 auto 20px;">
-    
-    <!-- 1. MUHAMMAD HAFIS (24 Nov 2026) -->
     <div class="prestasi-card silver" data-aos="fade-up" data-aos-delay="100">
       <span class="badge"><i class="fas fa-medal"></i> <span class="lang-id">Juara 2</span><span class="lang-en">2nd Place</span></span>
       <h4>Pekan Olahraga Kab. Banyuwangi: Anggar</h4>
@@ -706,7 +675,6 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
       <div class="date"><i class="fas fa-calendar"></i> 24 November 2026</div>
     </div>
 
-    <!-- 2. MOCHAMMAD AMMAR IHSANI (22 Nov 2026) -->
     <div class="prestasi-card silver" data-aos="fade-up" data-aos-delay="200">
       <span class="badge"><i class="fas fa-medal"></i> <span class="lang-id">Juara 2</span><span class="lang-en">2nd Place</span></span>
       <h4>Pekan Olahraga Kab. Banyuwangi: Wall Climbing</h4>
@@ -714,17 +682,14 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
       <div class="date"><i class="fas fa-calendar"></i> 22 November 2026</div>
     </div>
 
-    <!-- 3. HAPSARI & AURA (24 Juli 2026) -->
     <div class="prestasi-card silver" data-aos="fade-up" data-aos-delay="300">
       <span class="badge"><i class="fas fa-medal"></i> <span class="lang-id">Juara 2 & 3</span><span class="lang-en">2nd & 3rd Place</span></span>
       <h4>Kompetisi Tingkat Kabupaten Banyuwangi</h4>
       <p style="font-size: 0.9rem; margin: 5px 0; color: var(--gray);"><span class="lang-id">Hapsari Putri & Aura Distifa</span><span class="lang-en">Hapsari Putri & Aura Distifa</span></p>
       <div class="date"><i class="fas fa-calendar"></i> 24 Juli 2026</div>
     </div>
-
   </div>
 
-  <!-- TOMBOL LIHAT SEMUA -->
   <div style="text-align: center;" data-aos="fade-up">
     <a href="prestasi/prestasi.html" class="view-all-btn">
       <span class="lang-id">Lihat Semua Daftar Prestasi</span><span class="lang-en">View All Achievements</span> 
@@ -734,21 +699,10 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
 
   <div class="info-box" data-aos="fade-up" style="margin-top: 40px;">
     <p><i class="fas fa-star" style="margin-right: 10px;"></i>
-    <span class="lang-id">Prestasi terbaru: SMAN 1 Cluring meraih <strong>Innovative Government Award (IGA) 2025</strong> untuk inovasi BUKIT BATARI.</span>
-    <span class="lang-en">Latest achievement: SMAN 1 Cluring won the <strong>Innovative Government Award (IGA) 2025</strong> for the BUKIT BATARI innovation.</span>
+    <span class="lang-id">Prestasi terbaru: SMAN 1 Cluring meraih <strong>Innovative Government Award (IGA) 2025</strong> untuk inovasi BUKIT BATARI – Budaya Kita Batik dan Tari.</span>
+    <span class="lang-en">Latest achievement: SMAN 1 Cluring won the <strong>Innovative Government Award (IGA) 2025</strong> for the BUKIT BATARI innovation – Our Culture Batik and Dance.</span>
     </p>
   </div>
-</div>
-
-</div> <!-- Penutup prestasi-grid -->
-
-</div>
-<div class="info-box" data-aos="fade-up">
-<p><i class="fas fa-star" style="margin-right: 10px;"></i>
-<span class="lang-id">Prestasi terbaru: SMAN 1 Cluring meraih <strong>Innovative Government Award (IGA) 2025</strong> untuk inovasi BUKIT BATARI – Budaya Kita Batik dan Tari.</span>
-<span class="lang-en">Latest achievement: SMAN 1 Cluring won the <strong>Innovative Government Award (IGA) 2025</strong> for the BUKIT BATARI innovation – Our Culture Batik and Dance.</span>
-</p>
-</div>
 </div>
 
 <div class="cultural-divider" data-aos="fade-in"></div>
@@ -795,7 +749,7 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
 
 </section>
 
-<!-- FOOTER (SAMA DENGAN INDEX) -->
+<!-- FOOTER -->
 <footer data-aos="fade-up" id="kontak">
 <div class="footer-content">
 <div class="footer-section">
@@ -854,7 +808,7 @@ class="whatsapp-float" target="_blank" rel="noopener noreferrer">
 // Initialize AOS
 AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
 
-// Preloader - Instant
+// Preloader
 window.addEventListener('DOMContentLoaded', () => {
 document.getElementById('preloader').classList.add('fade-out');
 });
@@ -954,284 +908,22 @@ chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage
 quickReplies.forEach(r => r.addEventListener('click', () => { chatInput.value = r.getAttribute('data-message'); sendMessage(); }));
 document.addEventListener('click', e => { if (!chatBox.contains(e.target) && !chatButton.contains(e.target) && chatBox.classList.contains('active')) chatBox.classList.remove('active'); });
 
-// Simple Language Toggle
-document.querySelectorAll('[onclick*="lang="]').forEach(btn => {
-btn.addEventListener('click', function() {
-const lang = this.onclick.toString().match(/'(\w+)'/)[1];
-document.body.lang = lang;
-localStorage.setItem('language', lang);
+// Bilingual Toggle Logic
+const bilingualToggle = document.getElementById('bilingualToggle');
+let currentLang = localStorage.getItem('language') || 'id';
+function applyLanguage(lang) {
+  document.body.lang = lang;
+  bilingualToggle.textContent = lang.toUpperCase();
+}
+applyLanguage(currentLang);
+bilingualToggle.addEventListener('click', () => {
+  currentLang = currentLang === 'id' ? 'en' : 'id';
+  localStorage.setItem('language', currentLang);
+  applyLanguage(currentLang);
 });
-});
-if (localStorage.getItem('language')) document.body.lang = localStorage.getItem('language');
-// File: tts-sman1cluring.js
-// Fitur Baca Semua Otomatis & Baca Kursor (Hover) untuk Website SMAN 1 Cluring
-(function () {
-  if (!('speechSynthesis' in window)) return;
-
-  // 1. Suntikkan CSS panel kontrol suara & efek highlight sesuai tema SMAN 1 Cluring
-  const style = document.createElement('style');
-  style.textContent = `
-    .tts-reading-highlight {
-      background-color: rgba(158, 123, 75, 0.16) !important;
-      outline: 2px solid rgba(158, 123, 75, 0.65) !important;
-      outline-offset: 4px;
-      border-radius: 10px;
-      transition: background-color 0.2s ease, outline-color 0.2s ease;
-    }
-    .tts-float-panel {
-      position: fixed;
-      bottom: 30px;
-      left: 30px;
-      z-index: 999;
-      background: var(--primary, #0a2a5e);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 10px 14px;
-      border-radius: 999px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      max-width: calc(100vw - 120px);
-    }
-    .tts-float-panel .tts-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #4caf50;
-      flex-shrink: 0;
-    }
-    .tts-float-panel button {
-      border: none;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.16);
-      transition: 0.25s ease;
-    }
-    .tts-float-panel button:hover:not(:disabled) {
-      background: var(--secondary, #9e7b4b);
-    }
-    .tts-float-panel button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .tts-float-panel .tts-btn-primary {
-      background: var(--secondary, #9e7b4b);
-    }
-    .tts-float-panel .tts-btn-danger {
-      background: #b13e3e;
-    }
-    @media (max-width: 768px) {
-      .tts-float-panel {
-        bottom: 20px;
-        left: 15px;
-        padding: 8px 10px;
-        max-width: calc(100vw - 95px);
-      }
-    }
-  `;
-  document.head.appendChild(style);
-
-  // 2. Suntikkan HTML panel kontrol suara di pojok kiri bawah
-  const panel = document.createElement('div');
-  panel.id = 'sman-tts-panel';
-  panel.className = 'tts-float-panel';
-  panel.innerHTML = `
-    <span id="sman-tts-dot" class="tts-dot"></span>
-    <span id="sman-tts-status" style="white-space:nowrap;">Siap baca</span>
-    <button id="sman-tts-all" type="button" class="tts-btn-primary">Baca Semua</button>
-    <button id="sman-tts-pause" type="button" disabled>Jeda</button>
-    <button id="sman-tts-stop" type="button" class="tts-btn-danger" disabled>Stop</button>
-    <button id="sman-tts-hover" type="button">Kursor: ON</button>
-  `;
-  document.body.appendChild(panel);
-
-  const dot = document.getElementById('sman-tts-dot');
-  const statusText = document.getElementById('sman-tts-status');
-  const btnAll = document.getElementById('sman-tts-all');
-  const btnPause = document.getElementById('sman-tts-pause');
-  const btnStop = document.getElementById('sman-tts-stop');
-  const btnHover = document.getElementById('sman-tts-hover');
-
-  // Target elemen teks untuk dibaca (kompatibel dengan class .hero & .section SMAN 1 Cluring)
-  const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button';
-  const READ_ALL_SELECTOR = '.hero h1, .hero p, .section h2, .section h3, .section p, .sambutan-content .vision, .sambutan-content .signature';
-
-  let hoverEnabled = true;
-  let isReadingAll = false;
-  let isPaused = false;
-  let queue = [];
-  let currentIndex = 0;
-  let currentEl = null;
-  let hoverTimer = null;
-
-  // Deteksi otomatis bahasa (ID / EN) dari tombol bilingual website
-  function getActiveLang() {
-    const toggle = document.getElementById('bilingualToggle');
-    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') {
-      return 'en-US';
-    }
-    return 'id-ID';
-  }
-
-  function clearHighlight() {
-    if (currentEl) {
-      currentEl.classList.remove('tts-reading-highlight');
-      currentEl = null;
-    }
-  }
-
-  function setButtons(active) {
-    btnPause.disabled = !active;
-    btnStop.disabled = !active;
-  }
-
-  function stopAll() {
-    clearTimeout(hoverTimer);
-    isReadingAll = false;
-    isPaused = false;
-    queue = [];
-    currentIndex = 0;
-    window.speechSynthesis.cancel();
-    clearHighlight();
-    btnAll.textContent = 'Baca Semua';
-    btnAll.className = 'tts-btn-primary';
-    btnPause.textContent = 'Jeda';
-    setButtons(false);
-    statusText.textContent = hoverEnabled ? 'Siap baca' : 'Kursor OFF';
-    dot.style.background = hoverEnabled ? '#4caf50' : '#94a3b8';
-  }
-
-  function speakText(el, text, label, onDone) {
-    window.speechSynthesis.cancel();
-    clearHighlight();
-    isPaused = false;
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = getActiveLang();
-    utterance.rate = 1.0;
-
-    utterance.onstart = function () {
-      if (el) {
-        currentEl = el;
-        el.classList.add('tts-reading-highlight');
-      }
-      statusText.textContent = label || 'Membaca...';
-      dot.style.background = '#c7a854';
-      btnPause.textContent = 'Jeda';
-      setButtons(true);
-    };
-
-    utterance.onend = function () {
-      if (onDone && isReadingAll) {
-        onDone();
-        return;
-      }
-      clearHighlight();
-      setButtons(false);
-      statusText.textContent = hoverEnabled ? 'Siap baca' : 'Kursor OFF';
-      dot.style.background = hoverEnabled ? '#4caf50' : '#94a3b8';
-    };
-
-    utterance.onerror = function () {
-      clearHighlight();
-      setButtons(false);
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function readNext() {
-    if (!isReadingAll || currentIndex >= queue.length) {
-      stopAll();
-      return;
-    }
-    const el = queue[currentIndex];
-    const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    speakText(el, text, `Baca ${currentIndex + 1}/${queue.length}...`, function () {
-      if (!isReadingAll) return;
-      currentIndex++;
-      readNext();
-    });
-  }
-
-  // Tombol Baca Semua Otomatis
-  btnAll.addEventListener('click', function () {
-    if (isReadingAll) {
-      stopAll();
-      return;
-    }
-    const nodes = Array.from(document.querySelectorAll(READ_ALL_SELECTOR));
-    queue = nodes.filter((el) => {
-      if (panel.contains(el) || el.closest('.chat-box') || el.closest('header') || el.closest('footer')) return false;
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden' || el.offsetParent === null) return false;
-      const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-      return text.length >= 2;
-    });
-    if (!queue.length) return;
-
-    isReadingAll = true;
-    currentIndex = 0;
-    btnAll.textContent = 'Stop Semua';
-    btnAll.className = 'tts-btn-danger';
-    readNext();
-  });
-
-  // Tombol ON/OFF Mode Kursor
-  btnHover.addEventListener('click', function () {
-    hoverEnabled = !hoverEnabled;
-    btnHover.textContent = hoverEnabled ? 'Kursor: ON' : 'Kursor: OFF';
-    if (!hoverEnabled && !isReadingAll) stopAll();
-  });
-
-  // Tombol Jeda / Lanjut
-  btnPause.addEventListener('click', function () {
-    if (!window.speechSynthesis.speaking) return;
-    if (isPaused) {
-      window.speechSynthesis.resume();
-      isPaused = false;
-      btnPause.textContent = 'Jeda';
-      dot.style.background = '#c7a854';
-    } else {
-      window.speechSynthesis.pause();
-      isPaused = true;
-      btnPause.textContent = 'Lanjut';
-      statusText.textContent = 'Dijeda';
-      dot.style.background = '#f59e0b';
-    }
-  });
-
-  // Tombol Stop
-  btnStop.addEventListener('click', stopAll);
-
-  // Deteksi Hover (Baca otomatis saat kursor diarahkan tanpa perlu blok)
-  document.addEventListener('mouseover', function (e) {
-    if (!hoverEnabled || isReadingAll) return;
-    if (panel.contains(e.target) || e.target.closest('.chat-box') || e.target.closest('.chat-button')) return;
-    const target = e.target.closest(HOVER_SELECTOR);
-    if (!target || panel.contains(target) || target.closest('.chat-box')) return;
-    const text = (target.innerText || target.textContent || '').replace(/\s+/g, ' ').trim();
-    if (text.length < 2) return;
-    if (target === currentEl && window.speechSynthesis.speaking) return;
-
-    clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => speakText(target, text, 'Membaca...'), 350);
-  });
-
-  document.addEventListener('mouseout', function (e) {
-    const target = e.target.closest(HOVER_SELECTOR);
-    if (target && !target.contains(e.relatedTarget)) clearTimeout(hoverTimer);
-  });
-})();
 </script>
+
+<!-- ✅ FITUR BACA OTOMATIS - HANYA 1 BARIS INI (menggunakan file eksternal) -->
+<script src="tts-sman1cluring.js" defer></script>
 </body>
 </html>
