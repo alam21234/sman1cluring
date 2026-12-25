@@ -1,11 +1,11 @@
-// File: tts-sman1cluring.js v7.0 - UNIVERSAL AUTO
+// File: tts-sman1cluring.js v7.1 - UNIVERSAL AUTO
 // Mendukung SEMUA halaman secara otomatis + Multi-Bahasa (Arab, Indonesia, Inggris)
 (function () {
   'use strict';
   if (!('speechSynthesis' in window)) return;
   if (document.getElementById('sman-tts-panel')) return;
 
-  console.log('🚀 TTS SMAN 1 Cluring v7.0 UNIVERSAL AUTO loading...');
+  console.log('🚀 TTS SMAN 1 Cluring v7.1 UNIVERSAL AUTO loading...');
 
   // ============ 1. CSS ============
   const style = document.createElement('style');
@@ -94,7 +94,7 @@
         <i class="fas fa-stop"></i><span class="tts-btn-text">Stop</span>
       </button>
       <button id="sman-tts-auto" type="button" title="Baca Otomatis Saat Buka Halaman">
-        <i class="fas fa-magic"></i><span class="tts-btn-text">Auto: OFF</span>
+        <i class="fas fa-bolt"></i><span class="tts-btn-text">Auto: OFF</span>
       </button>
       <button id="sman-tts-hover" type="button" title="Mode Kursor">
         <i class="fas fa-mouse-pointer"></i><span class="tts-btn-text">Kursor: ON</span>
@@ -126,7 +126,7 @@
   let currentIndex = 0;
   let currentEl = null;
   let hoverTimer = null;
-  let speechSessionId = 0; // Mencegah callback lama menimpa bacaan baru
+  let speechSessionId = 0;
 
   function updateToggleUI() {
     btnHover.querySelector('.tts-btn-text').textContent = hoverEnabled ? 'Kursor: ON' : 'Kursor: OFF';
@@ -156,7 +156,6 @@
     return pageLang.startsWith('en') ? 'en-US' : 'id-ID';
   }
 
-  // Memecah teks campuran (Arab + ID/EN) menjadi beberapa segmen terurut
   function splitTextByLanguage(text) {
     const segments = [];
     let lastIndex = 0;
@@ -222,7 +221,6 @@
       return text.length >= 2;
     });
 
-    // Hindari membaca ulang elemen parent yang sudah memuat elemen child di dalam daftar
     const validSet = new Set(valid);
     return valid.filter(el => {
       const hasChildInQueue = Array.from(el.querySelectorAll(BLOCK_SELECTOR)).some(child => child !== el && validSet.has(child));
@@ -241,6 +239,7 @@
   function setButtons(active) {
     btnPause.disabled = !active;
     btnStop.disabled = !active;
+    btnAll.style.display = active && isReadingAll ? 'none' : 'flex';
   }
 
   function setIdleStatus() {
@@ -259,6 +258,7 @@
     clearHighlight();
     btnAll.innerHTML = '<i class="fas fa-play"></i><span class="tts-btn-text">Baca</span>';
     btnAll.className = 'tts-btn-primary';
+    btnAll.style.display = 'flex';
     btnPause.innerHTML = '<i class="fas fa-pause"></i><span class="tts-btn-text">Jeda</span>';
     setButtons(false);
     setIdleStatus();
@@ -297,7 +297,7 @@
 
       u.onstart = function () {
         if (mySession !== speechSessionId) return;
-        const langBadge = seg.lang === 'ar-SA' ? '📖 Arab' : (seg.lang === 'en-US' ? '🇬🇧 EN' : '🇮🇩 ID');
+        const langBadge = seg.lang === 'ar-SA' ? 'AR' : (seg.lang === 'en-US' ? 'EN' : 'ID');
         statusText.textContent = `${langBadge} · ${label || 'Membaca...'}`;
         dot.style.background = seg.lang === 'ar-SA' ? '#2d6a4f' : '#c7a854';
         setButtons(true);
@@ -352,8 +352,7 @@
     }
     isReadingAll = true;
     currentIndex = 0;
-    btnAll.innerHTML = '<i class="fas fa-stop"></i><span class="tts-btn-text">Stop</span>';
-    btnAll.className = 'tts-btn-danger';
+    setButtons(true);
     readNextInQueue();
   }
 
@@ -424,7 +423,6 @@
     if (!autoReadEnabled || isReadingAll) return;
     setTimeout(() => {
       startReadingAll();
-      // Fallback jika browser memblokir autoplay sebelum ada interaksi pengguna
       const resumeOnGesture = () => {
         if (autoReadEnabled && !window.speechSynthesis.speaking && !isPaused) {
           startReadingAll();
@@ -448,5 +446,5 @@
     window.addEventListener('load', triggerAutoReadOnLoad, { once: true });
   }
 
-  console.log('✅ TTS SMAN 1 Cluring v7.0 ready | Elemen terdeteksi:', collectReadableElements().length);
+  console.log('✅ TTS SMAN 1 Cluring v7.1 ready | Elemen terdeteksi:', collectReadableElements().length);
 })();
