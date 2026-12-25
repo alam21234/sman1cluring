@@ -1,11 +1,11 @@
 // File: tts-sman1cluring.js
-// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi UNIVERSAL v2
-// Mendukung SEMUA halaman: index, kesiswaan, guru, profil, humas, sarpras, spmb, mitra, alumni, artikel, ucapan
+// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi UNIVERSAL v3
+// Mendukung: Indonesia, Inggris, dan Arab (untuk salam & ayat)
 (function () {
   if (!('speechSynthesis' in window)) return;
-  if (document.getElementById('sman-tts-panel')) return; // Cegah panel ganda
+  if (document.getElementById('sman-tts-panel')) return;
 
-  // 1. CSS Responsif Cerdas (Desktop = panel lengkap, HP = tombol bulat yang bisa diperluas)
+  // 1. CSS Responsif
   const style = document.createElement('style');
   style.textContent = `
     .tts-reading-highlight { background-color: rgba(158,123,75,0.15) !important; outline: 2px solid rgba(158,123,75,0.7) !important; outline-offset: 3px; border-radius: 8px; transition: all 0.2s ease; }
@@ -52,7 +52,7 @@
   const btnHover = document.getElementById('sman-tts-hover');
   const collapseToggle = document.getElementById('tts-collapse-toggle');
 
-  // 3. Selector UNIVERSAL - mencakup SEMUA halaman SMAN 1 Cluring
+  // 3. Selector UNIVERSAL
   const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button, th, td';
   const READ_ALL_SELECTOR = `
     .hero h1, .hero p,
@@ -71,18 +71,47 @@
     .activity-card h3, .activity-card p
   `;
 
-  // 4. Deteksi layar sentuh - matikan hover otomatis di HP
   let hoverEnabled = 'ontouchstart' in window ? false : true;
   let isReadingAll = false, isPaused = false, queue = [], currentIndex = 0, currentEl = null, hoverTimer = null;
 
   if (!hoverEnabled) { btnHover.querySelector('.tts-btn-text').textContent = 'Kursor: OFF'; btnHover.style.opacity = '0.6'; }
 
-  // 5. Deteksi bahasa dari 2 sumber: tombol bilingual ATAU atribut lang
-  function getActiveLang() {
+  // 4. DETEKSI BAHASA OTOMATIS (ID / EN / ARAB)
+  function detectLanguage(text) {
+    // Deteksi karakter Arab (Unicode range: \u0600-\u06FF)
+    if (/[\u0600-\u06FF]/.test(text)) {
+      return 'ar-SA'; // Arabic (Saudi Arabia)
+    }
+    // Cek tombol bilingual
     const toggle = document.getElementById('bilingualToggle');
-    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') return 'en-US';
+    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') {
+      return 'en-US';
+    }
     const lang = (document.body.lang || document.documentElement.lang || 'id').toLowerCase();
     return lang.startsWith('en') ? 'en-US' : 'id-ID';
+  }
+
+  // 5. Cari voice yang sesuai dengan bahasa
+  function getVoiceForLang(lang) {
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return null;
+    
+    // Cari voice berdasarkan kode bahasa
+    const voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
+    return voice || null;
+  }
+
+  // Pre-load voices (beberapa browser butuh ini)
+  let voicesLoaded = false;
+  function loadVoices() {
+    window.speechSynthesis.getVoices();
+    voicesLoaded = true;
+  }
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+
+  function getActiveLang() {
+    return 'id-ID'; // Default, akan di-override per teks
   }
 
   function clearHighlight() { if (currentEl) { currentEl.classList.remove('tts-reading-highlight'); currentEl = null; } }
@@ -101,11 +130,26 @@
 
   function speakText(el, text, label, onDone) {
     window.speechSynthesis.cancel(); clearHighlight(); isPaused = false;
+    
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = getActiveLang(); u.rate = 1.0;
+    
+    // DETEKSI BAHASA OTOMATIS PER TEKS
+    const detectedLang = detectLanguage(text);
+    u.lang = detectedLang;
+    
+    // Pasang voice yang sesuai
+    const voice = getVoiceForLang(detectedLang);
+    if (voice) u.voice = voice;
+    
+    u.rate = 0.9; // Sedikit lebih lambat untuk teks Arab
+    
     u.onstart = function () {
       if (el) { currentEl = el; el.classList.add('tts-reading-highlight'); }
-      statusText.textContent = label || 'Membaca...'; dot.style.background = '#c7a854'; setButtons(true);
+      // Tampilkan bahasa yang terdeteksi
+      const langLabel = detectedLang === 'ar-SA' ? '📖 Arab' : (detectedLang === 'en-US' ? '🇬🇧 English' : '🇮🇩 Indonesia');
+      statusText.textContent = `${langLabel} - ${label || 'Membaca...'}`;
+      dot.style.background = detectedLang === 'ar-SA' ? '#2d6a4f' : '#c7a854';
+      setButtons(true);
     };
     u.onend = function () {
       if (onDone && isReadingAll) { onDone(); return; }
@@ -122,10 +166,10 @@
     const el = queue[currentIndex];
     const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    speakText(el, text, `Baca ${currentIndex + 1}/${queue.length}...`, function () {
+    speakText(el, text, `${currentIndex + 1}/${queue.length}`, function () {
       if (!isReadingAll) return;
       currentIndex++;
-      setTimeout(readNext, 300);
+      setTimeout(readNext, 400); // Jeda lebih lama untuk teks Arab
     });
   }
 
