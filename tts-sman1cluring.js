@@ -1,16 +1,17 @@
-// File: tts-sman1cluring.js
-// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi UNIVERSAL v3
-// Mendukung: Indonesia, Inggris, dan Arab (untuk salam & ayat)
+// File: tts-sman1cluring.js v4.0 - UNIVERSAL
+// Mendukung SEMUA halaman SMAN 1 Cluring: index, guru, kesiswaan, profil, humas, dll.
+// Fitur: Baca Semua, Baca Kursor (Hover), Deteksi Bahasa Arab, Responsive Mobile
 (function () {
+  'use strict';
   if (!('speechSynthesis' in window)) return;
-  if (document.getElementById('sman-tts-panel')) return;
+  if (document.getElementById('sman-tts-panel')) return; // Cegah panel ganda
 
-  // 1. CSS Responsif
+  // ============ 1. CSS RESPONSIF ============
   const style = document.createElement('style');
   style.textContent = `
-    .tts-reading-highlight { background-color: rgba(158,123,75,0.15) !important; outline: 2px solid rgba(158,123,75,0.7) !important; outline-offset: 3px; border-radius: 8px; transition: all 0.2s ease; }
+    .tts-reading-highlight { background-color: rgba(158,123,75,0.18) !important; outline: 2px solid rgba(158,123,75,0.75) !important; outline-offset: 3px; border-radius: 8px; transition: all 0.2s ease; }
     .tts-float-panel { position: fixed; bottom: 30px; left: 30px; z-index: 9999; background: var(--primary, #0a2a5e); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif; font-size: 13px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); max-width: 90vw; backdrop-filter: blur(8px); }
-    .tts-float-panel .tts-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; flex-shrink: 0; box-shadow: 0 0 8px rgba(76,175,80,0.6); }
+    .tts-float-panel .tts-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; flex-shrink: 0; box-shadow: 0 0 8px rgba(76,175,80,0.6); transition: background 0.3s ease; }
     .tts-float-panel button { border: none; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; color: #fff; background: rgba(255,255,255,0.15); transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
     .tts-float-panel button:hover:not(:disabled) { background: var(--secondary, #9e7b4b); transform: translateY(-1px); }
     .tts-float-panel button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -20,7 +21,7 @@
       .tts-float-panel { bottom: 24px; left: 20px; padding: 0; width: 56px; height: 56px; border-radius: 50%; justify-content: center; overflow: hidden; }
       .tts-float-panel.tts-expanded { width: auto; max-width: calc(100vw - 40px); height: auto; padding: 10px 14px; border-radius: 999px; flex-wrap: wrap; }
       .tts-float-panel .tts-ui-expanded { display: none; }
-      .tts-float-panel.tts-expanded .tts-ui-expanded { display: flex; align-items: center; gap: 8px; }
+      .tts-float-panel.tts-expanded .tts-ui-expanded { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .tts-float-panel .tts-ui-collapsed { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 22px; cursor: pointer; }
       .tts-float-panel.tts-expanded .tts-ui-collapsed { display: none; }
       .tts-float-panel .tts-btn-text { display: none; }
@@ -28,7 +29,7 @@
   `;
   document.head.appendChild(style);
 
-  // 2. Panel Kontrol
+  // ============ 2. PANEL KONTROL ============
   const panel = document.createElement('div');
   panel.id = 'sman-tts-panel';
   panel.className = 'tts-float-panel';
@@ -52,7 +53,7 @@
   const btnHover = document.getElementById('sman-tts-hover');
   const collapseToggle = document.getElementById('tts-collapse-toggle');
 
-  // 3. Selector UNIVERSAL - mencakup SEMUA halaman termasuk salam Arab di .page-header p
+  // ============ 3. SELECTOR UNIVERSAL (Mencakup SEMUA halaman) ============
   const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button, th, td';
   const READ_ALL_SELECTOR = `
     .hero h1, .hero p,
@@ -68,52 +69,65 @@
     .sambutan-content .vision, .sambutan-content .signature,
     .card h3, .card p,
     .news-card h3, .news-card p,
-    .activity-card h3, .activity-card p
+    .activity-card h3, .activity-card p,
+    .footer-bottom p
   `;
 
+  // ============ 4. STATE ============
   let hoverEnabled = 'ontouchstart' in window ? false : true;
-  let isReadingAll = false, isPaused = false, queue = [], currentIndex = 0, currentEl = null, hoverTimer = null;
+  let isReadingAll = false, isPaused = false;
+  let queue = [], currentIndex = 0, currentEl = null, hoverTimer = null;
 
-  if (!hoverEnabled) { btnHover.querySelector('.tts-btn-text').textContent = 'Kursor: OFF'; btnHover.style.opacity = '0.6'; }
+  if (!hoverEnabled) {
+    btnHover.querySelector('.tts-btn-text').textContent = 'Kursor: OFF';
+    btnHover.style.opacity = '0.6';
+  }
 
-  // 4. DETEKSI BAHASA OTOMATIS (ID / EN / ARAB)
+  // ============ 5. DETEKSI BAHASA (ID / EN / ARAB) ============
   function detectLanguage(text) {
-    // Deteksi karakter Arab (Unicode range: \u0600-\u06FF)
-    if (/[\u0600-\u06FF]/.test(text)) {
-      return 'ar-SA'; // Arabic (Saudi Arabia)
+    // Deteksi karakter Arab (Unicode \u0600-\u06FF)
+    if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text)) {
+      return 'ar-SA';
     }
-    // Cek tombol bilingual
     const toggle = document.getElementById('bilingualToggle');
-    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') {
-      return 'en-US';
-    }
+    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') return 'en-US';
     const lang = (document.body.lang || document.documentElement.lang || 'id').toLowerCase();
     return lang.startsWith('en') ? 'en-US' : 'id-ID';
   }
 
-  // 5. Cari voice yang sesuai dengan bahasa
-  function getVoiceForLang(lang) {
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length === 0) return null;
-    const voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
-    return voice || null;
-  }
-
-  // Pre-load voices
-  let voicesLoaded = false;
+  // ============ 6. VOICE MANAGEMENT ============
+  let voices = [];
   function loadVoices() {
-    window.speechSynthesis.getVoices();
-    voicesLoaded = true;
+    voices = window.speechSynthesis.getVoices();
   }
-  window.speechSynthesis.onvoiceschanged = loadVoices;
+  if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
   loadVoices();
 
-  function clearHighlight() { if (currentEl) { currentEl.classList.remove('tts-reading-highlight'); currentEl = null; } }
+  function getVoiceForLang(lang) {
+    if (voices.length === 0) voices = window.speechSynthesis.getVoices();
+    const langCode = lang.split('-')[0];
+    // Prioritaskan voice default untuk bahasa tersebut
+    const defaultVoice = voices.find(v => v.lang === lang && v.default);
+    if (defaultVoice) return defaultVoice;
+    const exactMatch = voices.find(v => v.lang === lang);
+    if (exactMatch) return exactMatch;
+    const prefixMatch = voices.find(v => v.lang.startsWith(langCode));
+    return prefixMatch || null;
+  }
+
+  // ============ 7. FUNGSI UTILITAS ============
+  function clearHighlight() {
+    if (currentEl) { currentEl.classList.remove('tts-reading-highlight'); currentEl = null; }
+  }
   function setButtons(active) { btnPause.disabled = !active; btnStop.disabled = !active; }
 
   function stopAll() {
-    clearTimeout(hoverTimer); isReadingAll = false; isPaused = false; queue = []; currentIndex = 0;
-    window.speechSynthesis.cancel(); clearHighlight();
+    clearTimeout(hoverTimer);
+    isReadingAll = false; isPaused = false; queue = []; currentIndex = 0;
+    window.speechSynthesis.cancel();
+    clearHighlight();
     btnAll.innerHTML = '<i class="fas fa-play tts-btn-icon"></i><span class="tts-btn-text">Baca Semua</span>';
     btnAll.className = 'tts-btn-primary';
     btnPause.innerHTML = '<i class="fas fa-pause tts-btn-icon"></i><span class="tts-btn-text">Jeda</span>';
@@ -123,23 +137,20 @@
   }
 
   function speakText(el, text, label, onDone) {
-    window.speechSynthesis.cancel(); clearHighlight(); isPaused = false;
-    
+    window.speechSynthesis.cancel();
+    clearHighlight();
+    isPaused = false;
+
     const u = new SpeechSynthesisUtterance(text);
-    
-    // DETEKSI BAHASA OTOMATIS PER TEKS
     const detectedLang = detectLanguage(text);
     u.lang = detectedLang;
-    
-    // Pasang voice yang sesuai
     const voice = getVoiceForLang(detectedLang);
     if (voice) u.voice = voice;
-    
-    u.rate = detectedLang === 'ar-SA' ? 0.85 : 1.0; // Lebih lambat untuk Arab
-    
+    u.rate = detectedLang === 'ar-SA' ? 0.85 : 1.0;
+    u.pitch = 1.0;
+
     u.onstart = function () {
       if (el) { currentEl = el; el.classList.add('tts-reading-highlight'); }
-      // Tampilkan bahasa yang terdeteksi
       const langLabel = detectedLang === 'ar-SA' ? '📖 Arab' : (detectedLang === 'en-US' ? '🇬🇧 EN' : '🇮🇩 ID');
       statusText.textContent = `${langLabel} - ${label || 'Membaca...'}`;
       dot.style.background = detectedLang === 'ar-SA' ? '#2d6a4f' : '#c7a854';
@@ -159,6 +170,11 @@
     if (!isReadingAll || currentIndex >= queue.length) { stopAll(); return; }
     const el = queue[currentIndex];
     const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text.length < 2) {
+      currentIndex++;
+      readNext();
+      return;
+    }
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     speakText(el, text, `${currentIndex + 1}/${queue.length}`, function () {
       if (!isReadingAll) return;
@@ -167,10 +183,12 @@
     });
   }
 
-  // 6. Event Tombol
+  // ============ 8. EVENT TOMBOL ============
   collapseToggle.addEventListener('click', () => panel.classList.toggle('tts-expanded'));
   document.addEventListener('click', e => {
-    if (window.innerWidth <= 768 && panel.classList.contains('tts-expanded') && !panel.contains(e.target)) panel.classList.remove('tts-expanded');
+    if (window.innerWidth <= 768 && panel.classList.contains('tts-expanded') && !panel.contains(e.target)) {
+      panel.classList.remove('tts-expanded');
+    }
   });
 
   btnAll.addEventListener('click', function () {
@@ -181,7 +199,10 @@
       if (s.display === 'none' || s.visibility === 'hidden' || el.offsetParent === null) return false;
       return (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().length >= 2;
     });
-    if (!queue.length) return;
+    if (!queue.length) {
+      statusText.textContent = 'Tidak ada teks';
+      return;
+    }
     isReadingAll = true; currentIndex = 0;
     btnAll.innerHTML = '<i class="fas fa-stop tts-btn-icon"></i><span class="tts-btn-text">Stop Semua</span>';
     btnAll.className = 'tts-btn-danger';
@@ -210,7 +231,7 @@
 
   btnStop.addEventListener('click', stopAll);
 
-  // 7. Mode Kursor (Hover)
+  // ============ 9. MODE KURSOR (HOVER) ============
   document.addEventListener('mouseover', function (e) {
     if (!hoverEnabled || isReadingAll) return;
     if (panel.contains(e.target) || e.target.closest('.chat-box') || e.target.closest('.chat-button')) return;
@@ -226,4 +247,8 @@
     const target = e.target.closest(HOVER_SELECTOR);
     if (target && !target.contains(e.relatedTarget)) clearTimeout(hoverTimer);
   });
+
+  // ============ 10. DEBUG LOG (hapus jika sudah bekerja) ============
+  console.log('✅ TTS SMAN 1 Cluring v4.0 loaded');
+  console.log('📋 Elemen ditemukan:', document.querySelectorAll(READ_ALL_SELECTOR).length);
 })();
