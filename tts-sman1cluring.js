@@ -1,11 +1,11 @@
 // File: tts-sman1cluring.js
-// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi Smart Adaptive UNIVERSAL
-// Bisa dipakai di SEMUA halaman: index, kesiswaan, profil, humas, mitra, sarpras, spmb, ucapan
+// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi UNIVERSAL v2
+// Mendukung SEMUA halaman: index, kesiswaan, guru, profil, humas, sarpras, spmb, mitra, alumni, artikel, ucapan
 (function () {
   if (!('speechSynthesis' in window)) return;
   if (document.getElementById('sman-tts-panel')) return; // Cegah panel ganda
 
-  // 1. CSS Responsif Cerdas
+  // 1. CSS Responsif Cerdas (Desktop = panel lengkap, HP = tombol bulat yang bisa diperluas)
   const style = document.createElement('style');
   style.textContent = `
     .tts-reading-highlight { background-color: rgba(158,123,75,0.15) !important; outline: 2px solid rgba(158,123,75,0.7) !important; outline-offset: 3px; border-radius: 8px; transition: all 0.2s ease; }
@@ -52,11 +52,26 @@
   const btnHover = document.getElementById('sman-tts-hover');
   const collapseToggle = document.getElementById('tts-collapse-toggle');
 
-  // 3. Selector UNIVERSAL — cocok untuk SEMUA halaman SMAN 1 Cluring
-  const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button';
-  const READ_ALL_SELECTOR = '.hero h1, .hero p, .page-header h1, .page-header p, .section h2, .section h3, .section p, .info-box p, .org-card h3, .org-card p, .prestasi-card h4, .prestasi-card p, .sambutan-content .vision, .sambutan-content .signature, .card h3, .card p, .news-card h3, .news-card p, .activity-card h3, .activity-card p';
+  // 3. Selector UNIVERSAL - mencakup SEMUA halaman SMAN 1 Cluring
+  const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button, th, td';
+  const READ_ALL_SELECTOR = `
+    .hero h1, .hero p,
+    .page-header h1, .page-header p, .page-header .avatar-name,
+    .section-title,
+    .section h2, .section h3, .section p,
+    .structure-category,
+    .structure-table th, .structure-table td,
+    .stat-card .stat-number, .stat-card .stat-label,
+    .info-box p,
+    .org-card h3, .org-card p,
+    .prestasi-card h4, .prestasi-card p,
+    .sambutan-content .vision, .sambutan-content .signature,
+    .card h3, .card p,
+    .news-card h3, .news-card p,
+    .activity-card h3, .activity-card p
+  `;
 
-  // 4. Deteksi layar sentuh → matikan hover otomatis di HP
+  // 4. Deteksi layar sentuh - matikan hover otomatis di HP
   let hoverEnabled = 'ontouchstart' in window ? false : true;
   let isReadingAll = false, isPaused = false, queue = [], currentIndex = 0, currentEl = null, hoverTimer = null;
 
