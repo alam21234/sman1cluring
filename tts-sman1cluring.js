@@ -52,7 +52,7 @@
   const btnHover = document.getElementById('sman-tts-hover');
   const collapseToggle = document.getElementById('tts-collapse-toggle');
 
-  // 3. Selector UNIVERSAL
+  // 3. Selector UNIVERSAL - mencakup SEMUA halaman termasuk salam Arab di .page-header p
   const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button, th, td';
   const READ_ALL_SELECTOR = `
     .hero h1, .hero p,
@@ -95,13 +95,11 @@
   function getVoiceForLang(lang) {
     const voices = window.speechSynthesis.getVoices();
     if (voices.length === 0) return null;
-    
-    // Cari voice berdasarkan kode bahasa
     const voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
     return voice || null;
   }
 
-  // Pre-load voices (beberapa browser butuh ini)
+  // Pre-load voices
   let voicesLoaded = false;
   function loadVoices() {
     window.speechSynthesis.getVoices();
@@ -109,10 +107,6 @@
   }
   window.speechSynthesis.onvoiceschanged = loadVoices;
   loadVoices();
-
-  function getActiveLang() {
-    return 'id-ID'; // Default, akan di-override per teks
-  }
 
   function clearHighlight() { if (currentEl) { currentEl.classList.remove('tts-reading-highlight'); currentEl = null; } }
   function setButtons(active) { btnPause.disabled = !active; btnStop.disabled = !active; }
@@ -141,12 +135,12 @@
     const voice = getVoiceForLang(detectedLang);
     if (voice) u.voice = voice;
     
-    u.rate = 0.9; // Sedikit lebih lambat untuk teks Arab
+    u.rate = detectedLang === 'ar-SA' ? 0.85 : 1.0; // Lebih lambat untuk Arab
     
     u.onstart = function () {
       if (el) { currentEl = el; el.classList.add('tts-reading-highlight'); }
       // Tampilkan bahasa yang terdeteksi
-      const langLabel = detectedLang === 'ar-SA' ? '📖 Arab' : (detectedLang === 'en-US' ? '🇬🇧 English' : '🇮🇩 Indonesia');
+      const langLabel = detectedLang === 'ar-SA' ? '📖 Arab' : (detectedLang === 'en-US' ? '🇬🇧 EN' : '🇮🇩 ID');
       statusText.textContent = `${langLabel} - ${label || 'Membaca...'}`;
       dot.style.background = detectedLang === 'ar-SA' ? '#2d6a4f' : '#c7a854';
       setButtons(true);
@@ -169,7 +163,7 @@
     speakText(el, text, `${currentIndex + 1}/${queue.length}`, function () {
       if (!isReadingAll) return;
       currentIndex++;
-      setTimeout(readNext, 400); // Jeda lebih lama untuk teks Arab
+      setTimeout(readNext, 400);
     });
   }
 
