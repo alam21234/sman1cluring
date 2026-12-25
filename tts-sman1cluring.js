@@ -1,91 +1,47 @@
 // File: tts-sman1cluring.js
-// Fitur Baca Semua Otomatis & Baca Kursor (Hover) untuk Website SMAN 1 Cluring
+// Fitur Baca Semua Otomatis & Baca Kursor (Hover) - Versi Smart Adaptive UNIVERSAL
+// Bisa dipakai di SEMUA halaman: index, kesiswaan, profil, humas, mitra, sarpras, spmb, ucapan
 (function () {
   if (!('speechSynthesis' in window)) return;
+  if (document.getElementById('sman-tts-panel')) return; // Cegah panel ganda
 
-  // 1. Suntikkan CSS panel kontrol suara & efek highlight sesuai tema SMAN 1 Cluring
+  // 1. CSS Responsif Cerdas
   const style = document.createElement('style');
   style.textContent = `
-    .tts-reading-highlight {
-      background-color: rgba(158, 123, 75, 0.16) !important;
-      outline: 2px solid rgba(158, 123, 75, 0.65) !important;
-      outline-offset: 4px;
-      border-radius: 10px;
-      transition: background-color 0.2s ease, outline-color 0.2s ease;
-    }
-    .tts-float-panel {
-      position: fixed;
-      bottom: 30px;
-      left: 30px;
-      z-index: 999;
-      background: var(--primary, #0a2a5e);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 10px 14px;
-      border-radius: 999px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      max-width: calc(100vw - 120px);
-    }
-    .tts-float-panel .tts-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #4caf50;
-      flex-shrink: 0;
-    }
-    .tts-float-panel button {
-      border: none;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.16);
-      transition: 0.25s ease;
-    }
-    .tts-float-panel button:hover:not(:disabled) {
-      background: var(--secondary, #9e7b4b);
-    }
-    .tts-float-panel button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .tts-float-panel .tts-btn-primary {
-      background: var(--secondary, #9e7b4b);
-    }
-    .tts-float-panel .tts-btn-danger {
-      background: #b13e3e;
-    }
+    .tts-reading-highlight { background-color: rgba(158,123,75,0.15) !important; outline: 2px solid rgba(158,123,75,0.7) !important; outline-offset: 3px; border-radius: 8px; transition: all 0.2s ease; }
+    .tts-float-panel { position: fixed; bottom: 30px; left: 30px; z-index: 9999; background: var(--primary, #0a2a5e); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif; font-size: 13px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); max-width: 90vw; backdrop-filter: blur(8px); }
+    .tts-float-panel .tts-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; flex-shrink: 0; box-shadow: 0 0 8px rgba(76,175,80,0.6); }
+    .tts-float-panel button { border: none; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; color: #fff; background: rgba(255,255,255,0.15); transition: all 0.2s ease; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .tts-float-panel button:hover:not(:disabled) { background: var(--secondary, #9e7b4b); transform: translateY(-1px); }
+    .tts-float-panel button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .tts-float-panel .tts-btn-primary { background: var(--secondary, #9e7b4b); }
+    .tts-float-panel .tts-btn-danger { background: #b13e3e; }
     @media (max-width: 768px) {
-      .tts-float-panel {
-        bottom: 20px;
-        left: 15px;
-        padding: 8px 10px;
-        max-width: calc(100vw - 95px);
-      }
+      .tts-float-panel { bottom: 24px; left: 20px; padding: 0; width: 56px; height: 56px; border-radius: 50%; justify-content: center; overflow: hidden; }
+      .tts-float-panel.tts-expanded { width: auto; max-width: calc(100vw - 40px); height: auto; padding: 10px 14px; border-radius: 999px; flex-wrap: wrap; }
+      .tts-float-panel .tts-ui-expanded { display: none; }
+      .tts-float-panel.tts-expanded .tts-ui-expanded { display: flex; align-items: center; gap: 8px; }
+      .tts-float-panel .tts-ui-collapsed { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 22px; cursor: pointer; }
+      .tts-float-panel.tts-expanded .tts-ui-collapsed { display: none; }
+      .tts-float-panel .tts-btn-text { display: none; }
     }
   `;
   document.head.appendChild(style);
 
-  // 2. Suntikkan HTML panel kontrol suara di pojok kiri bawah
+  // 2. Panel Kontrol
   const panel = document.createElement('div');
   panel.id = 'sman-tts-panel';
   panel.className = 'tts-float-panel';
   panel.innerHTML = `
-    <span id="sman-tts-dot" class="tts-dot"></span>
-    <span id="sman-tts-status" style="white-space:nowrap;">Siap baca</span>
-    <button id="sman-tts-all" type="button" class="tts-btn-primary">Baca Semua</button>
-    <button id="sman-tts-pause" type="button" disabled>Jeda</button>
-    <button id="sman-tts-stop" type="button" class="tts-btn-danger" disabled>Stop</button>
-    <button id="sman-tts-hover" type="button">Kursor: ON</button>
-  `;
+    <div class="tts-ui-collapsed" id="tts-collapse-toggle" title="Buka Panel Baca"><i class="fas fa-volume-up"></i></div>
+    <div class="tts-ui-expanded" style="display:contents;">
+      <span id="sman-tts-dot" class="tts-dot"></span>
+      <span id="sman-tts-status" style="white-space:nowrap;font-weight:500;">Siap Baca</span>
+      <button id="sman-tts-all" type="button" class="tts-btn-primary" title="Baca Semua"><i class="fas fa-play tts-btn-icon"></i><span class="tts-btn-text">Baca Semua</span></button>
+      <button id="sman-tts-pause" type="button" disabled title="Jeda/Lanjut"><i class="fas fa-pause tts-btn-icon"></i><span class="tts-btn-text">Jeda</span></button>
+      <button id="sman-tts-stop" type="button" class="tts-btn-danger" disabled title="Stop"><i class="fas fa-stop tts-btn-icon"></i><span class="tts-btn-text">Stop</span></button>
+      <button id="sman-tts-hover" type="button" title="Mode Kursor"><i class="fas fa-mouse-pointer tts-btn-icon"></i><span class="tts-btn-text">Kursor: ON</span></button>
+    </div>`;
   document.body.appendChild(panel);
 
   const dot = document.getElementById('sman-tts-dot');
@@ -94,195 +50,121 @@
   const btnPause = document.getElementById('sman-tts-pause');
   const btnStop = document.getElementById('sman-tts-stop');
   const btnHover = document.getElementById('sman-tts-hover');
+  const collapseToggle = document.getElementById('tts-collapse-toggle');
 
-  // Target elemen teks untuk dibaca (kompatibel dengan class .hero & .section SMAN 1 Cluring)
+  // 3. Selector UNIVERSAL — cocok untuk SEMUA halaman SMAN 1 Cluring
   const HOVER_SELECTOR = 'h1, h2, h3, h4, p, li, a, button';
-  const READ_ALL_SELECTOR = '.hero h1, .hero p, .section h2, .section h3, .section p, .sambutan-content .vision, .sambutan-content .signature';
+  const READ_ALL_SELECTOR = '.hero h1, .hero p, .page-header h1, .page-header p, .section h2, .section h3, .section p, .info-box p, .org-card h3, .org-card p, .prestasi-card h4, .prestasi-card p, .sambutan-content .vision, .sambutan-content .signature, .card h3, .card p, .news-card h3, .news-card p, .activity-card h3, .activity-card p';
 
-  let hoverEnabled = true;
-  let isReadingAll = false;
-  let isPaused = false;
-  let queue = [];
-  let currentIndex = 0;
-  let currentEl = null;
-  let hoverTimer = null;
+  // 4. Deteksi layar sentuh → matikan hover otomatis di HP
+  let hoverEnabled = 'ontouchstart' in window ? false : true;
+  let isReadingAll = false, isPaused = false, queue = [], currentIndex = 0, currentEl = null, hoverTimer = null;
 
-  // Deteksi otomatis bahasa (ID / EN) dari tombol bilingual website
+  if (!hoverEnabled) { btnHover.querySelector('.tts-btn-text').textContent = 'Kursor: OFF'; btnHover.style.opacity = '0.6'; }
+
+  // 5. Deteksi bahasa dari 2 sumber: tombol bilingual ATAU atribut lang
   function getActiveLang() {
     const toggle = document.getElementById('bilingualToggle');
-    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') {
-      return 'en-US';
-    }
-    return 'id-ID';
+    if (toggle && toggle.textContent.trim().toUpperCase() === 'EN') return 'en-US';
+    const lang = (document.body.lang || document.documentElement.lang || 'id').toLowerCase();
+    return lang.startsWith('en') ? 'en-US' : 'id-ID';
   }
 
-  function clearHighlight() {
-    if (currentEl) {
-      currentEl.classList.remove('tts-reading-highlight');
-      currentEl = null;
-    }
-  }
-
-  function setButtons(active) {
-    btnPause.disabled = !active;
-    btnStop.disabled = !active;
-  }
+  function clearHighlight() { if (currentEl) { currentEl.classList.remove('tts-reading-highlight'); currentEl = null; } }
+  function setButtons(active) { btnPause.disabled = !active; btnStop.disabled = !active; }
 
   function stopAll() {
-    clearTimeout(hoverTimer);
-    isReadingAll = false;
-    isPaused = false;
-    queue = [];
-    currentIndex = 0;
-    window.speechSynthesis.cancel();
-    clearHighlight();
-    btnAll.textContent = 'Baca Semua';
+    clearTimeout(hoverTimer); isReadingAll = false; isPaused = false; queue = []; currentIndex = 0;
+    window.speechSynthesis.cancel(); clearHighlight();
+    btnAll.innerHTML = '<i class="fas fa-play tts-btn-icon"></i><span class="tts-btn-text">Baca Semua</span>';
     btnAll.className = 'tts-btn-primary';
-    btnPause.textContent = 'Jeda';
+    btnPause.innerHTML = '<i class="fas fa-pause tts-btn-icon"></i><span class="tts-btn-text">Jeda</span>';
     setButtons(false);
-    statusText.textContent = hoverEnabled ? 'Siap baca' : 'Kursor OFF';
+    statusText.textContent = hoverEnabled ? 'Siap Baca' : 'Kursor OFF';
     dot.style.background = hoverEnabled ? '#4caf50' : '#94a3b8';
   }
 
   function speakText(el, text, label, onDone) {
-    window.speechSynthesis.cancel();
-    clearHighlight();
-    isPaused = false;
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = getActiveLang();
-    utterance.rate = 1.0;
-
-    utterance.onstart = function () {
-      if (el) {
-        currentEl = el;
-        el.classList.add('tts-reading-highlight');
-      }
-      statusText.textContent = label || 'Membaca...';
-      dot.style.background = '#c7a854';
-      btnPause.textContent = 'Jeda';
-      setButtons(true);
+    window.speechSynthesis.cancel(); clearHighlight(); isPaused = false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = getActiveLang(); u.rate = 1.0;
+    u.onstart = function () {
+      if (el) { currentEl = el; el.classList.add('tts-reading-highlight'); }
+      statusText.textContent = label || 'Membaca...'; dot.style.background = '#c7a854'; setButtons(true);
     };
-
-    utterance.onend = function () {
-      if (onDone && isReadingAll) {
-        onDone();
-        return;
-      }
-      clearHighlight();
-      setButtons(false);
-      statusText.textContent = hoverEnabled ? 'Siap baca' : 'Kursor OFF';
+    u.onend = function () {
+      if (onDone && isReadingAll) { onDone(); return; }
+      clearHighlight(); setButtons(false);
+      statusText.textContent = hoverEnabled ? 'Siap Baca' : 'Kursor OFF';
       dot.style.background = hoverEnabled ? '#4caf50' : '#94a3b8';
     };
-
-    utterance.onerror = function () {
-      clearHighlight();
-      setButtons(false);
-    };
-
-    window.speechSynthesis.speak(utterance);
+    u.onerror = function () { clearHighlight(); setButtons(false); };
+    window.speechSynthesis.speak(u);
   }
 
   function readNext() {
-    if (!isReadingAll || currentIndex >= queue.length) {
-      stopAll();
-      return;
-    }
+    if (!isReadingAll || currentIndex >= queue.length) { stopAll(); return; }
     const el = queue[currentIndex];
     const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     speakText(el, text, `Baca ${currentIndex + 1}/${queue.length}...`, function () {
       if (!isReadingAll) return;
       currentIndex++;
-      readNext();
+      setTimeout(readNext, 300);
     });
   }
 
-  let autoStarted = false;
+  // 6. Event Tombol
+  collapseToggle.addEventListener('click', () => panel.classList.toggle('tts-expanded'));
+  document.addEventListener('click', e => {
+    if (window.innerWidth <= 768 && panel.classList.contains('tts-expanded') && !panel.contains(e.target)) panel.classList.remove('tts-expanded');
+  });
 
-  // Fungsi mulai baca semua otomatis
-  function startReadAll() {
-    if (isReadingAll) return;
-    const nodes = Array.from(document.querySelectorAll(READ_ALL_SELECTOR));
-    queue = nodes.filter((el) => {
-      if (panel.contains(el) || el.closest('.chat-box') || el.closest('header') || el.closest('footer')) return false;
-      const style = window.getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden' || el.offsetParent === null) return false;
-      const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-      return text.length >= 2;
+  btnAll.addEventListener('click', function () {
+    if (isReadingAll) { stopAll(); return; }
+    queue = Array.from(document.querySelectorAll(READ_ALL_SELECTOR)).filter(el => {
+      if (panel.contains(el) || el.closest('.chat-box') || el.closest('.mobile-bottom-nav') || el.closest('footer')) return false;
+      const s = window.getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || el.offsetParent === null) return false;
+      return (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().length >= 2;
     });
     if (!queue.length) return;
-
-    autoStarted = true;
-    isReadingAll = true;
-    currentIndex = 0;
-    btnAll.textContent = 'Stop Semua';
+    isReadingAll = true; currentIndex = 0;
+    btnAll.innerHTML = '<i class="fas fa-stop tts-btn-icon"></i><span class="tts-btn-text">Stop Semua</span>';
     btnAll.className = 'tts-btn-danger';
     readNext();
-  }
-
-  // Tombol Baca Semua Otomatis
-  btnAll.addEventListener('click', function () {
-    if (isReadingAll) {
-      stopAll();
-      return;
-    }
-    startReadAll();
   });
 
-  // Coba jalankan otomatis saat halaman selesai dimuat
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      if (!autoStarted) startReadAll();
-    }, 800);
-  });
-
-  // Cadangan jika browser memblokir autoplay: mulai otomatis saat klik/sentuh pertama di mana saja
-  function onFirstInteraction(e) {
-    if (autoStarted) return;
-    if (panel.contains(e.target) || e.target.closest('.chat-box') || e.target.closest('.chat-button')) return;
-    startReadAll();
-  }
-  document.addEventListener('click', onFirstInteraction, { once: true });
-  document.addEventListener('touchstart', onFirstInteraction, { once: true });
-
-  // Tombol ON/OFF Mode Kursor
   btnHover.addEventListener('click', function () {
     hoverEnabled = !hoverEnabled;
-    btnHover.textContent = hoverEnabled ? 'Kursor: ON' : 'Kursor: OFF';
+    btnHover.querySelector('.tts-btn-text').textContent = hoverEnabled ? 'Kursor: ON' : 'Kursor: OFF';
+    btnHover.style.opacity = hoverEnabled ? '1' : '0.6';
     if (!hoverEnabled && !isReadingAll) stopAll();
   });
 
-  // Tombol Jeda / Lanjut
   btnPause.addEventListener('click', function () {
     if (!window.speechSynthesis.speaking) return;
     if (isPaused) {
-      window.speechSynthesis.resume();
-      isPaused = false;
-      btnPause.textContent = 'Jeda';
+      window.speechSynthesis.resume(); isPaused = false;
+      btnPause.innerHTML = '<i class="fas fa-pause tts-btn-icon"></i><span class="tts-btn-text">Jeda</span>';
       dot.style.background = '#c7a854';
     } else {
-      window.speechSynthesis.pause();
-      isPaused = true;
-      btnPause.textContent = 'Lanjut';
-      statusText.textContent = 'Dijeda';
-      dot.style.background = '#f59e0b';
+      window.speechSynthesis.pause(); isPaused = true;
+      btnPause.innerHTML = '<i class="fas fa-play tts-btn-icon"></i><span class="tts-btn-text">Lanjut</span>';
+      statusText.textContent = 'Dijeda'; dot.style.background = '#f59e0b';
     }
   });
 
-  // Tombol Stop
   btnStop.addEventListener('click', stopAll);
 
-  // Deteksi Hover (Baca otomatis saat kursor diarahkan tanpa perlu blok)
+  // 7. Mode Kursor (Hover)
   document.addEventListener('mouseover', function (e) {
     if (!hoverEnabled || isReadingAll) return;
     if (panel.contains(e.target) || e.target.closest('.chat-box') || e.target.closest('.chat-button')) return;
     const target = e.target.closest(HOVER_SELECTOR);
     if (!target || panel.contains(target) || target.closest('.chat-box')) return;
     const text = (target.innerText || target.textContent || '').replace(/\s+/g, ' ').trim();
-    if (text.length < 2) return;
-    if (target === currentEl && window.speechSynthesis.speaking) return;
-
+    if (text.length < 2 || (target === currentEl && window.speechSynthesis.speaking)) return;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => speakText(target, text, 'Membaca...'), 350);
   });
